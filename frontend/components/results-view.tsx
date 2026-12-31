@@ -8,6 +8,7 @@ import { DimensionBars } from "@/components/dimension-bars";
 import { TranscriptHighlight } from "@/components/transcript-highlight";
 import { CompareView } from "@/components/compare-view";
 import { AttentionView } from "@/components/attention-view";
+import { TikTokEmbed } from "@/components/live-demo/tiktok-embed";
 import { cn } from "@/lib/utils";
 import explanations from "@/components/live-demo/cached/explanations.json";
 
@@ -64,9 +65,33 @@ export function ResultsView({ result, onReset }: ResultsViewProps) {
 
       <ViewSwitcher mode={mode} onChange={setMode} />
 
-      {mode === "default" && (
+      {mode === "default" && !result.source_url && (
         <div className="grid gap-8 lg:grid-cols-[1fr_1.25fr]">
           <DimensionBars result={result} />
+          <TranscriptHighlight result={result} />
+        </div>
+      )}
+
+      {mode === "default" && result.source_url && (
+        <div className="flex flex-col gap-8">
+          <div className="grid gap-8 md:grid-cols-[minmax(0,320px)_1fr] md:items-start">
+            <figure className="flex flex-col gap-3">
+              <TikTokEmbed
+                sourceUrl={result.source_url}
+                uploader={result.uploader}
+                label="the analyzed video"
+              />
+              <a
+                href={result.source_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[44px] items-center justify-center self-center rounded-full border border-white/15 px-4 py-2 text-[12px] font-medium text-zinc-200 hover:border-white/30 hover:text-white md:self-start"
+              >
+                Watch on TikTok
+              </a>
+            </figure>
+            <DimensionBars result={result} />
+          </div>
           <TranscriptHighlight result={result} />
         </div>
       )}
