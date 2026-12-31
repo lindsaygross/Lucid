@@ -4,6 +4,8 @@ import { useId, useState, type FormEvent, type KeyboardEvent } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { MODEL_SIZE_MB, preloadModel, useModelStatus } from "@/lib/engine";
+import { DEMO_RESULTS } from "@/components/live-demo/live-demo";
+import { posterUrl } from "@/components/live-demo/tiktok-embed";
 
 type AnalyzerInputProps = {
   onSubmit: (text: string) => void;
@@ -140,6 +142,43 @@ export function AnalyzerInput({ onSubmit, disabled }: AnalyzerInputProps) {
             {s.label}
           </button>
         ))}
+      </div>
+
+      <div className="mt-6">
+        <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-zinc-500">
+          or open a real TikTok
+        </span>
+        <div className="mt-3 grid grid-cols-3 gap-3">
+          {DEMO_RESULTS.map((r) => {
+            const poster = posterUrl(r.source_url);
+            return (
+              <button
+                key={r.source_url}
+                type="button"
+                disabled={disabled}
+                onClick={() => onSubmit(r.source_url)}
+                aria-label={`Open the breakdown of the TikTok from @${r.uploader}`}
+                className="group relative aspect-[9/16] overflow-hidden rounded-xl border border-white/10 bg-white/[0.03] text-left transition-colors hover:border-white/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/60"
+              >
+                {poster && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={poster}
+                    alt=""
+                    loading="lazy"
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                  />
+                )}
+                <span className="absolute inset-x-0 bottom-0 flex flex-col gap-0.5 bg-gradient-to-t from-black/90 via-black/60 to-transparent p-2.5 pt-8">
+                  <span className="truncate text-[11px] font-medium text-white">@{r.uploader}</span>
+                  <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-300">
+                    score {Math.round(r.scroll_trap_score)}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
     </form>
   );

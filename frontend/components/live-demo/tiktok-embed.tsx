@@ -1,10 +1,24 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { BASE_PATH } from "@/lib/engine";
 
-function extractVideoId(url: string): string | null {
+export function extractVideoId(url: string): string | null {
   const match = url.match(/\/video\/(\d+)/);
   return match ? match[1] : null;
+}
+
+// Cover frames saved with the site for the demo videos, so a video always has
+// a picture even where TikTok's player or image hosts are blocked.
+const POSTER_IDS = new Set([
+  "7629373125142072589",
+  "7626517733709974797",
+  "7627919655302155550",
+]);
+
+export function posterUrl(sourceUrl: string): string | null {
+  const id = extractVideoId(sourceUrl);
+  return id && POSTER_IDS.has(id) ? `${BASE_PATH}/thumbs/${id}.jpg` : null;
 }
 
 // TikTok's official embed player: one iframe, no third-party script on the
@@ -38,6 +52,7 @@ export function TikTokEmbed({ sourceUrl, uploader, label }: TikTokEmbedProps) {
   const [near, setNear] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const videoId = extractVideoId(sourceUrl);
+  const poster = posterUrl(sourceUrl);
 
   // Only create the iframe once the card is close to the viewport.
   useEffect(() => {
@@ -67,16 +82,25 @@ export function TikTokEmbed({ sourceUrl, uploader, label }: TikTokEmbedProps) {
       ref={containerRef}
       className="relative mx-auto aspect-[9/16] w-full max-w-[340px] overflow-hidden rounded-xl border border-white/10 bg-white/[0.03] md:mx-0"
     >
-      {!loaded && (
-        <div
-          aria-hidden
-          className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-center"
-        >
-          <span className="h-10 w-10 animate-pulse rounded-full bg-white/10" />
-          <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-500">
-            @{uploader}
-          </span>
-        </div>
+      {poster ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={poster}
+          alt={`Cover frame of the TikTok from @${uploader}`}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+      ) : (
+        !loaded && (
+          <div
+            aria-hidden
+            className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-center"
+          >
+            <span className="h-10 w-10 animate-pulse rounded-full bg-white/10" />
+            <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-500">
+              @{uploader}
+            </span>
+          </div>
+        )
       )}
       {near && (
         <iframe
