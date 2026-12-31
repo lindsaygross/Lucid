@@ -1,0 +1,1028 @@
+{
+ "https://www.tiktok.com/@donotfindthisaccountever/video/7627919655302155550": {
+  "dimension_tokens": {
+   "outrage_bait": [
+    {
+     "token": "literally",
+     "position": 74,
+     "attribution": 0.0135,
+     "count": 1
+    },
+    {
+     "token": "fucking",
+     "position": 150,
+     "attribution": 0.0062,
+     "count": 1
+    },
+    {
+     "token": "bad",
+     "position": 148,
+     "attribution": -0.1031,
+     "count": 2
+    },
+    {
+     "token": "I've",
+     "position": 47,
+     "attribution": -0.0916,
+     "count": 1
+    },
+    {
+     "token": "So",
+     "position": 149,
+     "attribution": -0.0903,
+     "count": 4
+    }
+   ],
+   "fomo_trigger": [
+    {
+     "token": "💗",
+     "position": 20,
+     "attribution": 0.0544,
+     "count": 1
+    },
+    {
+     "token": "fine",
+     "position": 97,
+     "attribution": 0.0291,
+     "count": 2
+    },
+    {
+     "token": "way",
+     "position": 142,
+     "attribution": 0.0183,
+     "count": 1
+    },
+    {
+     "token": "just",
+     "position": 163,
+     "attribution": 0.0156,
+     "count": 1
+    },
+    {
+     "token": "godbless",
+     "position": 22,
+     "attribution": 0.0142,
+     "count": 1
+    },
+    {
+     "token": "have",
+     "position": 172,
+     "attribution": 0.0137,
+     "count": 2
+    },
+    {
+     "token": "YOU",
+     "position": 13,
+     "attribution": 0.0127,
+     "count": 3
+    },
+    {
+     "token": "great",
+     "position": 133,
+     "attribution": -0.0908,
+     "count": 1
+    },
+    {
+     "token": "so",
+     "position": 147,
+     "attribution": -0.0864,
+     "count": 4
+    },
+    {
+     "token": "we",
+     "position": 125,
+     "attribution": -0.0794,
+     "count": 2
+    }
+   ],
+   "engagement_bait": [
+    {
+     "token": "a",
+     "position": 191,
+     "attribution": 0.1067,
+     "count": 2
+    },
+    {
+     "token": "I",
+     "position": 197,
+     "attribution": 0.1061,
+     "count": 11
+    },
+    {
+     "token": "know",
+     "position": 208,
+     "attribution": 0.1052,
+     "count": 1
+    },
+    {
+     "token": "period",
+     "position": 30,
+     "attribution": 0.1039,
+     "count": 1
+    },
+    {
+     "token": "there's",
+     "position": 115,
+     "attribution": 0.0985,
+     "count": 1
+    },
+    {
+     "token": "after",
+     "position": 85,
+     "attribution": 0.0878,
+     "count": 1
+    },
+    {
+     "token": "life",
+     "position": 60,
+     "attribution": 0.0825,
+     "count": 2
+    },
+    {
+     "token": "I've",
+     "position": 47,
+     "attribution": -0.0769,
+     "count": 1
+    },
+    {
+     "token": "this",
+     "position": 53,
+     "attribution": -0.0738,
+     "count": 2
+    },
+    {
+     "token": "get",
+     "position": 135,
+     "attribution": -0.0639,
+     "count": 3
+    }
+   ],
+   "emotional_manipulation": [
+    {
+     "token": "it",
+     "position": 95,
+     "attribution": 0.054,
+     "count": 3
+    },
+    {
+     "token": "period",
+     "position": 30,
+     "attribution": 0.052,
+     "count": 1
+    },
+    {
+     "token": "at",
+     "position": 204,
+     "attribution": 0.0518,
+     "count": 5
+    },
+    {
+     "token": "a",
+     "position": 191,
+     "attribution": 0.051,
+     "count": 2
+    },
+    {
+     "token": "30",
+     "position": 178,
+     "attribution": 0.0497,
+     "count": 2
+    },
+    {
+     "token": "up",
+     "position": 175,
+     "attribution": 0.0496,
+     "count": 2
+    },
+    {
+     "token": "💗",
+     "position": 20,
+     "attribution": 0.0494,
+     "count": 1
+    },
+    {
+     "token": "the",
+     "position": 92,
+     "attribution": -0.0639,
+     "count": 9
+    },
+    {
+     "token": "welovethatforme",
+     "position": 24,
+     "attribution": -0.0535,
+     "count": 1
+    },
+    {
+     "token": "I",
+     "position": 90,
+     "attribution": -0.0525,
+     "count": 11
+    }
+   ],
+   "curiosity_gap": [
+    {
+     "token": "I've",
+     "position": 47,
+     "attribution": 0.0745,
+     "count": 1
+    },
+    {
+     "token": "want",
+     "position": 164,
+     "attribution": 0.0556,
+     "count": 1
+    },
+    {
+     "token": "fitting",
+     "position": 192,
+     "attribution": 0.0456,
+     "count": 1
+    },
+    {
+     "token": "a",
+     "position": 86,
+     "attribution": 0.0436,
+     "count": 2
+    },
+    {
+     "token": "fine",
+     "position": 97,
+     "attribution": 0.0431,
+     "count": 2
+    },
+    {
+     "token": "the",
+     "position": 157,
+     "attribution": 0.0418,
+     "count": 9
+    },
+    {
+     "token": "again",
+     "position": 19,
+     "attribution": 0.041,
+     "count": 1
+    },
+    {
+     "token": "late",
+     "position": 122,
+     "attribution": -0.0901,
+     "count": 2
+    },
+    {
+     "token": "starts",
+     "position": 145,
+     "attribution": -0.0677,
+     "count": 1
+    },
+    {
+     "token": "heard",
+     "position": 11,
+     "attribution": -0.0635,
+     "count": 1
+    }
+   ],
+   "dopamine_design": [
+    {
+     "token": "early",
+     "position": 193,
+     "attribution": 0.0343,
+     "count": 1
+    },
+    {
+     "token": "angerissuesdontknowher",
+     "position": 28,
+     "attribution": 0.0325,
+     "count": 1
+    },
+    {
+     "token": "💗",
+     "position": 20,
+     "attribution": 0.0277,
+     "count": 1
+    },
+    {
+     "token": "godbless",
+     "position": 22,
+     "attribution": 0.0245,
+     "count": 1
+    },
+    {
+     "token": "off",
+     "position": 76,
+     "attribution": 0.0216,
+     "count": 2
+    },
+    {
+     "token": "It's",
+     "position": 153,
+     "attribution": 0.0184,
+     "count": 3
+    },
+    {
+     "token": "night",
+     "position": 71,
+     "attribution": 0.0156,
+     "count": 2
+    },
+    {
+     "token": "So",
+     "position": 124,
+     "attribution": -0.1169,
+     "count": 4
+    },
+    {
+     "token": "10",
+     "position": 205,
+     "attribution": -0.0882,
+     "count": 1
+    },
+    {
+     "token": "30",
+     "position": 216,
+     "attribution": -0.0881,
+     "count": 2
+    }
+   ]
+  },
+  "words_scored": 200,
+  "words_total": 200
+ },
+ "https://www.tiktok.com/@apnews/video/7629373125142072589": {
+  "dimension_tokens": {
+   "outrage_bait": [
+    {
+     "token": "many",
+     "position": 173,
+     "attribution": 0.0957,
+     "count": 1
+    },
+    {
+     "token": "cases",
+     "position": 209,
+     "attribution": 0.0933,
+     "count": 1
+    },
+    {
+     "token": "availability",
+     "position": 152,
+     "attribution": 0.086,
+     "count": 2
+    },
+    {
+     "token": "Europe",
+     "position": 65,
+     "attribution": 0.0831,
+     "count": 3
+    },
+    {
+     "token": "as",
+     "position": 94,
+     "attribution": 0.0719,
+     "count": 2
+    },
+    {
+     "token": "the",
+     "position": 229,
+     "attribution": 0.0639,
+     "count": 16
+    },
+    {
+     "token": "slow",
+     "position": 201,
+     "attribution": 0.0561,
+     "count": 1
+    },
+    {
+     "token": "hear",
+     "position": 109,
+     "attribution": -0.207,
+     "count": 1
+    },
+    {
+     "token": "economies",
+     "position": 180,
+     "attribution": -0.1348,
+     "count": 1
+    },
+    {
+     "token": "result",
+     "position": 128,
+     "attribution": -0.1159,
+     "count": 2
+    }
+   ],
+   "fomo_trigger": [
+    {
+     "token": "cases",
+     "position": 209,
+     "attribution": 0.0073,
+     "count": 1
+    },
+    {
+     "token": "result",
+     "position": 128,
+     "attribution": -0.2834,
+     "count": 2
+    },
+    {
+     "token": "we",
+     "position": 107,
+     "attribution": -0.266,
+     "count": 4
+    },
+    {
+     "token": "tell",
+     "position": 104,
+     "attribution": -0.2443,
+     "count": 1
+    }
+   ],
+   "engagement_bait": [
+    {
+     "token": "start",
+     "position": 98,
+     "attribution": 0.0882,
+     "count": 1
+    },
+    {
+     "token": "much",
+     "position": 218,
+     "attribution": 0.068,
+     "count": 1
+    },
+    {
+     "token": "numbers",
+     "position": 196,
+     "attribution": 0.048,
+     "count": 1
+    },
+    {
+     "token": "this",
+     "position": 189,
+     "attribution": 0.0423,
+     "count": 2
+    },
+    {
+     "token": "big",
+     "position": 137,
+     "attribution": 0.0412,
+     "count": 1
+    },
+    {
+     "token": "slow",
+     "position": 201,
+     "attribution": 0.0321,
+     "count": 1
+    },
+    {
+     "token": "cases",
+     "position": 209,
+     "attribution": 0.0278,
+     "count": 1
+    },
+    {
+     "token": "tell",
+     "position": 104,
+     "attribution": -0.371,
+     "count": 1
+    },
+    {
+     "token": "to",
+     "position": 205,
+     "attribution": -0.2594,
+     "count": 8
+    },
+    {
+     "token": "a",
+     "position": 29,
+     "attribution": -0.2543,
+     "count": 4
+    }
+   ],
+   "emotional_manipulation": [
+    {
+     "token": "cases",
+     "position": 209,
+     "attribution": 0.1192,
+     "count": 1
+    },
+    {
+     "token": "second",
+     "position": 145,
+     "attribution": 0.0829,
+     "count": 1
+    },
+    {
+     "token": "work",
+     "position": 100,
+     "attribution": 0.0774,
+     "count": 1
+    },
+    {
+     "token": "big",
+     "position": 137,
+     "attribution": 0.0415,
+     "count": 1
+    },
+    {
+     "token": "many",
+     "position": 173,
+     "attribution": 0.0365,
+     "count": 1
+    },
+    {
+     "token": "slow",
+     "position": 201,
+     "attribution": 0.0203,
+     "count": 1
+    },
+    {
+     "token": "I",
+     "position": 216,
+     "attribution": 0.0194,
+     "count": 2
+    },
+    {
+     "token": "result",
+     "position": 128,
+     "attribution": -0.223,
+     "count": 2
+    },
+    {
+     "token": "a",
+     "position": 29,
+     "attribution": -0.2199,
+     "count": 4
+    },
+    {
+     "token": "economies",
+     "position": 180,
+     "attribution": -0.2092,
+     "count": 1
+    }
+   ],
+   "curiosity_gap": [
+    {
+     "token": "not",
+     "position": 166,
+     "attribution": 0.0228,
+     "count": 2
+    },
+    {
+     "token": "can",
+     "position": 103,
+     "attribution": 0.0065,
+     "count": 1
+    },
+    {
+     "token": "big",
+     "position": 137,
+     "attribution": 0.005,
+     "count": 1
+    },
+    {
+     "token": "gas",
+     "position": 150,
+     "attribution": 0.0041,
+     "count": 1
+    },
+    {
+     "token": "problems",
+     "position": 138,
+     "attribution": 0.0021,
+     "count": 1
+    },
+    {
+     "token": "reason",
+     "position": 215,
+     "attribution": 0.0016,
+     "count": 1
+    },
+    {
+     "token": "challenges",
+     "position": 187,
+     "attribution": 0.0003,
+     "count": 1
+    },
+    {
+     "token": "economies",
+     "position": 180,
+     "attribution": -0.1833,
+     "count": 1
+    },
+    {
+     "token": "soon",
+     "position": 106,
+     "attribution": -0.1808,
+     "count": 2
+    },
+    {
+     "token": "from",
+     "position": 192,
+     "attribution": -0.1731,
+     "count": 3
+    }
+   ],
+   "dopamine_design": [
+    {
+     "token": "opened",
+     "position": 233,
+     "attribution": -0.283,
+     "count": 1
+    },
+    {
+     "token": "economies",
+     "position": 180,
+     "attribution": -0.263,
+     "count": 1
+    },
+    {
+     "token": "as",
+     "position": 126,
+     "attribution": -0.258,
+     "count": 2
+    }
+   ]
+  },
+  "words_scored": 203,
+  "words_total": 203
+ },
+ "https://www.tiktok.com/@rossjenna3/video/7626517733709974797": {
+  "dimension_tokens": {
+   "outrage_bait": [
+    {
+     "token": "I’ll",
+     "position": 11,
+     "attribution": 0.1314,
+     "count": 1
+    },
+    {
+     "token": "used",
+     "position": 51,
+     "attribution": 0.1017,
+     "count": 1
+    },
+    {
+     "token": "daddysgirl",
+     "position": 17,
+     "attribution": 0.0982,
+     "count": 1
+    },
+    {
+     "token": "someone's",
+     "position": 58,
+     "attribution": 0.0742,
+     "count": 1
+    },
+    {
+     "token": "school",
+     "position": 48,
+     "attribution": 0.0577,
+     "count": 1
+    },
+    {
+     "token": "someone",
+     "position": 5,
+     "attribution": 0.0457,
+     "count": 1
+    },
+    {
+     "token": "ref",
+     "position": 21,
+     "attribution": 0.0436,
+     "count": 1
+    },
+    {
+     "token": "realize",
+     "position": 45,
+     "attribution": -0.1768,
+     "count": 1
+    },
+    {
+     "token": "26",
+     "position": 43,
+     "attribution": -0.1739,
+     "count": 1
+    },
+    {
+     "token": "the",
+     "position": 46,
+     "attribution": -0.1554,
+     "count": 1
+    }
+   ],
+   "fomo_trigger": [
+    {
+     "token": "daddysgirl",
+     "position": 17,
+     "attribution": 0.3645,
+     "count": 1
+    },
+    {
+     "token": "just",
+     "position": 57,
+     "attribution": 0.3186,
+     "count": 2
+    },
+    {
+     "token": "refs",
+     "position": 49,
+     "attribution": 0.3081,
+     "count": 1
+    },
+    {
+     "token": "you",
+     "position": 50,
+     "attribution": 0.2628,
+     "count": 2
+    },
+    {
+     "token": "ref",
+     "position": 21,
+     "attribution": 0.2624,
+     "count": 1
+    },
+    {
+     "token": "is",
+     "position": 56,
+     "attribution": 0.2445,
+     "count": 1
+    },
+    {
+     "token": "loving",
+     "position": 33,
+     "attribution": 0.2344,
+     "count": 1
+    },
+    {
+     "token": "you're",
+     "position": 42,
+     "attribution": -0.1094,
+     "count": 1
+    },
+    {
+     "token": "when",
+     "position": 41,
+     "attribution": -0.0686,
+     "count": 1
+    },
+    {
+     "token": "26",
+     "position": 43,
+     "attribution": -0.0411,
+     "count": 1
+    }
+   ],
+   "engagement_bait": [
+    {
+     "token": "daddysgirl",
+     "position": 17,
+     "attribution": 0.4062,
+     "count": 1
+    },
+    {
+     "token": "ref",
+     "position": 21,
+     "attribution": 0.3493,
+     "count": 1
+    },
+    {
+     "token": "you",
+     "position": 14,
+     "attribution": 0.321,
+     "count": 2
+    },
+    {
+     "token": "refs",
+     "position": 49,
+     "attribution": 0.294,
+     "count": 1
+    },
+    {
+     "token": "is",
+     "position": 56,
+     "attribution": 0.292,
+     "count": 1
+    },
+    {
+     "token": "just",
+     "position": 57,
+     "attribution": 0.269,
+     "count": 2
+    },
+    {
+     "token": "at",
+     "position": 7,
+     "attribution": 0.2086,
+     "count": 2
+    },
+    {
+     "token": "I'm",
+     "position": 30,
+     "attribution": -0.1601,
+     "count": 1
+    },
+    {
+     "token": "back",
+     "position": 31,
+     "attribution": -0.1553,
+     "count": 1
+    },
+    {
+     "token": "I’ll",
+     "position": 11,
+     "attribution": -0.1519,
+     "count": 1
+    }
+   ],
+   "emotional_manipulation": [
+    {
+     "token": "daddysgirl",
+     "position": 17,
+     "attribution": 0.4025,
+     "count": 1
+    },
+    {
+     "token": "ref",
+     "position": 21,
+     "attribution": 0.3683,
+     "count": 1
+    },
+    {
+     "token": "just",
+     "position": 57,
+     "attribution": 0.33,
+     "count": 2
+    },
+    {
+     "token": "refs",
+     "position": 49,
+     "attribution": 0.3054,
+     "count": 1
+    },
+    {
+     "token": "school",
+     "position": 48,
+     "attribution": 0.2761,
+     "count": 1
+    },
+    {
+     "token": "for",
+     "position": 13,
+     "attribution": 0.2728,
+     "count": 1
+    },
+    {
+     "token": "is",
+     "position": 56,
+     "attribution": 0.2611,
+     "count": 1
+    },
+    {
+     "token": "realize",
+     "position": 45,
+     "attribution": -0.071,
+     "count": 1
+    },
+    {
+     "token": "you're",
+     "position": 42,
+     "attribution": -0.0618,
+     "count": 1
+    },
+    {
+     "token": "26",
+     "position": 43,
+     "attribution": -0.0513,
+     "count": 1
+    }
+   ],
+   "curiosity_gap": [
+    {
+     "token": "is",
+     "position": 56,
+     "attribution": 0.2598,
+     "count": 1
+    },
+    {
+     "token": "someone's",
+     "position": 58,
+     "attribution": 0.221,
+     "count": 1
+    },
+    {
+     "token": "refs",
+     "position": 49,
+     "attribution": 0.1812,
+     "count": 1
+    },
+    {
+     "token": "just",
+     "position": 26,
+     "attribution": 0.1682,
+     "count": 2
+    },
+    {
+     "token": "you",
+     "position": 50,
+     "attribution": 0.1448,
+     "count": 2
+    },
+    {
+     "token": "come",
+     "position": 12,
+     "attribution": 0.1384,
+     "count": 1
+    },
+    {
+     "token": "someone",
+     "position": 5,
+     "attribution": 0.1166,
+     "count": 1
+    },
+    {
+     "token": "you're",
+     "position": 42,
+     "attribution": -0.0924,
+     "count": 1
+    },
+    {
+     "token": "daddysgirl",
+     "position": 17,
+     "attribution": -0.0302,
+     "count": 1
+    },
+    {
+     "token": "now",
+     "position": 3,
+     "attribution": -0.0197,
+     "count": 1
+    }
+   ],
+   "dopamine_design": [
+    {
+     "token": "If",
+     "position": 4,
+     "attribution": 0.2881,
+     "count": 1
+    },
+    {
+     "token": "just",
+     "position": 57,
+     "attribution": 0.2286,
+     "count": 2
+    },
+    {
+     "token": "daddysgirl",
+     "position": 17,
+     "attribution": 0.2067,
+     "count": 1
+    },
+    {
+     "token": "someone's",
+     "position": 58,
+     "attribution": 0.1858,
+     "count": 1
+    },
+    {
+     "token": "for",
+     "position": 13,
+     "attribution": 0.1793,
+     "count": 1
+    },
+    {
+     "token": "swear",
+     "position": 53,
+     "attribution": 0.1743,
+     "count": 1
+    },
+    {
+     "token": "at",
+     "position": 54,
+     "attribution": 0.1711,
+     "count": 2
+    },
+    {
+     "token": "you're",
+     "position": 42,
+     "attribution": -0.2144,
+     "count": 1
+    },
+    {
+     "token": "and",
+     "position": 44,
+     "attribution": -0.1755,
+     "count": 2
+    },
+    {
+     "token": "high",
+     "position": 47,
+     "attribution": -0.0855,
+     "count": 1
+    }
+   ]
+  },
+  "words_scored": 44,
+  "words_total": 44
+ }
+}

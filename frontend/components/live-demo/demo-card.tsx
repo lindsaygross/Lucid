@@ -9,9 +9,10 @@ type DemoCardProps = {
   heading: string;
   body: string;
   result: AnalysisResult;
+  onOpen?: (result: AnalysisResult) => void;
 };
 
-export function DemoCard({ index, heading, body, result }: DemoCardProps) {
+export function DemoCard({ index, heading, body, result, onOpen }: DemoCardProps) {
   const reduce = useReducedMotion();
   const headingId = `live-demo-card-${index}`;
   const pct = Math.round(result.scroll_trap_score ?? 0);
@@ -86,6 +87,16 @@ export function DemoCard({ index, heading, body, result }: DemoCardProps) {
         </div>
 
         <DemoDimensions result={result} />
+
+        {onOpen && (
+          <button
+            type="button"
+            onClick={() => onOpen(result)}
+            className="inline-flex min-h-[44px] items-center justify-center self-start rounded-full border border-white/20 bg-white/[0.04] px-5 py-2 text-[12px] font-medium text-white transition-colors hover:border-white/40 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/60"
+          >
+            Open the full breakdown →
+          </button>
+        )}
       </div>
     </motion.article>
   );

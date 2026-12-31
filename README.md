@@ -2,15 +2,16 @@
 
 > *(adj.)* aware you're dreaming, while the dream is still happening. **Wake up inside the scroll.**
 
-LUCID analyzes short-form video manipulation. Paste a TikTok URL, get a **Scroll Trap Score** (0–100) plus a per-dimension breakdown across six psychological manipulation dimensions (Outrage Bait, FOMO Trigger, Engagement Bait, Emotional Manipulation, Curiosity Gap, Dopamine Design) plus a "See Through It" rewrite that shows the same information stripped of manipulation.
+LUCID analyzes short-form video manipulation. Give it a post and get a **Scroll Trap Score** (0–100) plus a per-dimension breakdown across six psychological manipulation dimensions (Outrage Bait, FOMO Trigger, Engagement Bait, Emotional Manipulation, Curiosity Gap, Dopamine Design).
+
+The live site is fully static. The fine-tuned DistilBERT is exported to ONNX and runs in the visitor's browser, so there is no server to keep alive: paste a caption or transcript and it is scored on your device. Three real TikToks that were run through the full video pipeline (download, Whisper transcript, on-screen text, "See Through It" rewrite) are included as worked examples.
 
 Final project for Duke AIPI 590 Deep Learning, Spring 2026. Author: Lindsay Gross.
 
 ## Live demo
 
 - **Web app:** https://lucid-seven-pied.vercel.app
-- **Backend API:** https://lucid-production-534a.up.railway.app (FastAPI; `/health`, `/analyze`, `/analyze/explain`, `/gallery`)
-- **Model weights:** https://huggingface.co/lindsaygross32/lucid-distilbert (266 MB, 66M-param DistilBERT)
+- **Model weights:** https://huggingface.co/lindsaygross32/lucid-distilbert (266 MB, 66M-param DistilBERT; the site ships a 74 MB quantized ONNX export of the same weights)
 
 ## Quick links
 
@@ -25,7 +26,7 @@ Final project for Duke AIPI 590 Deep Learning, Spring 2026. Author: Lindsay Gros
 |---|---|---|
 | **Naive baseline** | [`backend/inference/naive.py`](backend/inference/naive.py) | Keyword match against a curated trigger-word dictionary per dimension. |
 | **Classical ML** | [`backend/inference/classical.py`](backend/inference/classical.py) + [`models/classical.pkl`](models/) | TF-IDF + handcrafted stylometry features, one XGBoost head per dimension. |
-| **Deep learning** (deployed) | [`backend/inference/deep.py`](backend/inference/deep.py) + `models/distilbert/` (downloaded from HF Hub on first use) | Fine-tuned DistilBERT with a 6-output multi-label head plus Integrated-Gradients token attributions. |
+| **Deep learning** (deployed) | [`backend/inference/deep.py`](backend/inference/deep.py) + `models/distilbert/` (downloaded from HF Hub on first use) | Fine-tuned DistilBERT with a 6-output multi-label head plus Integrated-Gradients token attributions. In the browser the same weights run through [`frontend/public/lucid/`](frontend/public/lucid/) with occlusion-based word attributions. |
 
 All three are implemented, evaluated, and reported on. DistilBERT is the deployed model. See [`docs/REPORT.md`](docs/REPORT.md) §9 (primary 529-item test split) and §9.1 (gold-set eval on 100 hand-labeled items) for results and confusion matrices.
 
@@ -40,19 +41,22 @@ Lucid/
 ├── requirements-dev.txt          # full dev deps (training, labeling, eval)
 ├── setup.py                      # packaging so backend/ + scripts/ are importable
 ├── app.py                        # FastAPI entrypoint (imports backend.main:app)
-├── Dockerfile, Procfile, .railwayignore   # Railway deploy
+├── Dockerfile, Procfile, .railwayignore   # container for the optional FastAPI backend
 ├── .env.example                  # required env vars template
 │
-├── backend/                      # FastAPI server + inference
+├── backend/                      # FastAPI server + inference (full video pipeline; run locally)
 │   ├── main.py                   # routes: /health, /analyze, /analyze/explain, /gallery
 │   ├── config.py                 # settings
 │   ├── pipeline/                 # yt-dlp → Whisper → Claude Vision → fused text
 │   └── inference/                # naive, classical, deep, router, schemas
 │
-├── frontend/                     # Next.js 14 (App Router) + Tailwind + Aceternity
+├── frontend/                     # Next.js static site (App Router) + Tailwind + Aceternity
 │   ├── app/                      # routes: /, /about
 │   ├── components/               # hero, analyzer, results, attribution view, etc.
-│   └── lib/                      # API client
+│   ├── lib/                      # in-browser model client, naive baseline port
+│   ├── public/lucid/             # model worker: tokenizer + onnxruntime-web inference
+│   ├── public/model/             # quantized ONNX model + vocab (from scripts/export_onnx.py)
+│   └── scripts/                  # parity test vs. PyTorch, demo attributions
 │
 ├── scripts/                      # data + eval + training pipelines
 │   ├── fetch_datasets.py         # Webis Clickbait 2017 + Stop Clickbait 2016
@@ -69,7 +73,8 @@ Lucid/
 │   ├── evaluate_gold_set.py      # gold-set eval (all 3 models, human labels)
 │   ├── error_analysis.py         # §10: worst-5 mispredictions
 │   ├── run_experiment.py         # §11: noise-robustness experiment
-│   └── cache_gallery.py          # prewarm gallery analyses for the UI
+│   ├── cache_gallery.py          # prewarm gallery analyses for the UI
+│   └── export_onnx.py            # export + quantize DistilBERT for the browser
 │
 ├── notebooks/                    # exploration + canonical Colab training notebook
 │   └── train_lucid.ipynb
@@ -118,15 +123,29 @@ pip install -e .                      # makes backend/ and scripts/ importable
 cp .env.example .env                  # then edit: ANTHROPIC_API_KEY=...
 ```
 
-### Run dev servers
+### Run the site
 
 ```bash
-make dev-backend                      # uvicorn app:app --reload --port 8000
-# in a second terminal:
 make dev-frontend                     # cd frontend && npm install && npm run dev
 ```
 
-Open http://localhost:3000.
+Open http://localhost:3000. The site needs nothing else: the model runs in the browser.
+
+### Run the full video pipeline (optional)
+
+The FastAPI backend downloads a video, transcribes it, reads on-screen text, scores it, and writes the rewrite. It needs `ANTHROPIC_API_KEY` (and optionally `OPENAI_API_KEY`) in `.env`. The site does not call it; it is how the cached demo analyses in `frontend/components/live-demo/cached/` were produced.
+
+```bash
+make dev-backend                      # uvicorn app:app --reload --port 8000
+```
+
+### Re-export the browser model
+
+```bash
+python scripts/export_onnx.py                             # writes frontend/public/model/, checks parity with PyTorch
+cd frontend && npm run test:parity                        # JS tokenizer + runtime vs. the Python reference
+node scripts/precompute-explanations.mjs                  # refresh the demo attributions
+```
 
 ## Data + labeling pipeline
 
@@ -166,13 +185,15 @@ See [`docs/REPORT.md`](docs/REPORT.md) Tables 3–5 for the headline numbers and
 
 ## Deployment
 
+The site is a static export (`frontend/out/`) with the model inside it, so it can be served from any static host.
+
 | Component | Platform | URL |
 |---|---|---|
-| Frontend | Vercel (auto-deploy from `main`) | https://lucid-seven-pied.vercel.app |
-| Backend | Railway (auto-deploy from `main`) | https://lucid-production-534a.up.railway.app |
-| DistilBERT weights | Hugging Face Hub | https://huggingface.co/lindsaygross32/lucid-distilbert |
+| Site + in-browser model | Vercel (auto-deploy from `main`) | https://lucid-seven-pied.vercel.app |
+| Site + in-browser model | GitHub Pages ([`.github/workflows/pages.yml`](.github/workflows/pages.yml), once Pages is enabled with "GitHub Actions" as the source) | project Pages URL |
+| DistilBERT weights (source of truth) | Hugging Face Hub | https://huggingface.co/lindsaygross32/lucid-distilbert |
 
-`Dockerfile` + `Procfile` define the Railway container. `frontend/` auto-detects as a Next.js app on Vercel. Set `NEXT_PUBLIC_API_URL` on Vercel to the Railway URL.
+There is no hosted backend. The original Railway deployment of the FastAPI service has been retired; `Dockerfile` + `Procfile` still build it if you want to run the full video pipeline yourself.
 
 ## Citations
 

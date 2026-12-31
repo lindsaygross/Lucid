@@ -2,13 +2,17 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import type { AnalysisResult } from "@/lib/api";
+import type { AnalysisResult, ExplainResult } from "@/lib/api";
 import { ScoreCounter } from "@/components/score-counter";
 import { DimensionBars } from "@/components/dimension-bars";
 import { TranscriptHighlight } from "@/components/transcript-highlight";
 import { CompareView } from "@/components/compare-view";
 import { AttentionView } from "@/components/attention-view";
 import { cn } from "@/lib/utils";
+import explanations from "@/components/live-demo/cached/explanations.json";
+
+type Precomputed = Pick<ExplainResult, "dimension_tokens" | "words_scored" | "words_total">;
+const EXPLANATIONS = explanations as Record<string, Precomputed>;
 
 type ResultsViewProps = {
   result: AnalysisResult;
@@ -20,8 +24,9 @@ type ViewMode = "default" | "compare" | "explain";
 function formatMeta(result: AnalysisResult) {
   const bits: string[] = [];
   if (result.uploader) bits.push(`@${result.uploader}`);
-  if (result.platform) bits.push(result.platform);
+  if (result.platform && result.platform !== "text") bits.push(result.platform);
   if (result.duration_seconds) bits.push(`${Math.round(result.duration_seconds)}s`);
+  if (result.platform === "text") return "";
   const { likes, views } = result.engagement ?? {};
   if (views) bits.push(`${views.toLocaleString()} views`);
   else if (likes) bits.push(`${likes.toLocaleString()} likes`);
@@ -43,6 +48,11 @@ export function ResultsView({ result, onReset }: ResultsViewProps) {
       <div className="flex flex-col items-center gap-3 text-center">
         <ScoreCounter value={Math.round(result.scroll_trap_score ?? 0)} />
         {meta && <p className="font-mono text-xs text-zinc-500">{meta}</p>}
+        <p className="max-w-[52ch] text-[13px] leading-relaxed text-zinc-500">
+          {result.source_url
+            ? "Analyzed ahead of time with the full pipeline: video download, Whisper transcript, and on-screen text read from keyframes."
+            : "Scored on your device by the fine-tuned DistilBERT. Nothing you pasted left this page."}
+        </p>
         <button
           type="button"
           onClick={onReset}
@@ -61,9 +71,15 @@ export function ResultsView({ result, onReset }: ResultsViewProps) {
         </div>
       )}
 
-      {mode === "compare" && analysisText && <CompareView text={analysisText} />}
+      {mode === "compare" && analysisText && <CompareView text={analysisText} deep={result} />}
 
-      {mode === "explain" && analysisText && <AttentionView text={analysisText} />}
+      {mode === "explain" && analysisText && (
+        <AttentionView
+          text={analysisText}
+          prediction={result}
+          precomputed={result.source_url ? EXPLANATIONS[result.source_url] : undefined}
+        />
+      )}
     </motion.div>
   );
 }
@@ -74,24 +90,25 @@ type ViewSwitcherProps = {
 };
 
 const MODES: { key: ViewMode; label: string; hint: string }[] = [
-  { key: "default", label: "Breakdown", hint: "per-dimension scores + transcript" },
-  { key: "compare", label: "Compare 3 models", hint: "naive · classical · deep" },
-  { key: "explain", label: "Why · token attributions", hint: "integrated gradients" },
+  { key: "default", label: "Breakdown", hint: "per-dimension scores + text" },
+  { key: "compare", label: "Compare models", hint: "keyword baseline vs. fine-tuned model" },
+  { key: "explain", label: "Why · word attributions", hint: "which words drive each score" },
 ];
 
 function ViewSwitcher({ mode, onChange }: ViewSwitcherProps) {
   return (
     <div className="flex w-full justify-center">
-      <div className="inline-flex flex-wrap gap-1 rounded-full border border-white/10 bg-white/[0.03] p-1">
+      <div className="inline-flex flex-wrap justify-center gap-1 rounded-3xl border border-white/10 bg-white/[0.03] p-1">
         {MODES.map((m) => {
           const active = m.key === mode;
           return (
             <button
               key={m.key}
               type="button"
+              aria-pressed={active}
               onClick={() => onChange(m.key)}
               className={cn(
-                "rounded-full px-4 py-1.5 text-xs transition-colors",
+                "min-h-[36px] rounded-full px-4 py-1.5 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/60",
                 active
                   ? "bg-white text-black"
                   : "text-zinc-300 hover:bg-white/5 hover:text-white",

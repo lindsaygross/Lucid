@@ -2,39 +2,29 @@
 
 import { useEffect, useRef, useState } from "react";
 
-const EMBED_SCRIPT_SRC = "https://www.tiktok.com/embed.js";
-
-let scriptLoadPromise: Promise<void> | null = null;
-
-function loadEmbedScript(): Promise<void> {
-  if (typeof window === "undefined") return Promise.resolve();
-  if (scriptLoadPromise) return scriptLoadPromise;
-
-  scriptLoadPromise = new Promise((resolve, reject) => {
-    const existing = document.querySelector<HTMLScriptElement>(
-      `script[src="${EMBED_SCRIPT_SRC}"]`,
-    );
-    if (existing) {
-      resolve();
-      return;
-    }
-    const s = document.createElement("script");
-    s.src = EMBED_SCRIPT_SRC;
-    s.async = true;
-    s.onload = () => resolve();
-    s.onerror = () => {
-      scriptLoadPromise = null;
-      reject(new Error("TikTok embed.js failed to load"));
-    };
-    document.body.appendChild(s);
-  });
-
-  return scriptLoadPromise;
-}
-
 function extractVideoId(url: string): string | null {
   const match = url.match(/\/video\/(\d+)/);
   return match ? match[1] : null;
+}
+
+// TikTok's official embed player: one iframe, no third-party script on the
+// page, and it never autoplays.
+function playerUrl(videoId: string): string {
+  const params = new URLSearchParams({
+    controls: "1",
+    progress_bar: "1",
+    play_button: "1",
+    volume_control: "1",
+    fullscreen_button: "1",
+    timestamp: "0",
+    music_info: "0",
+    description: "0",
+    rel: "0",
+    native_context_menu: "0",
+    closed_caption: "1",
+    autoplay: "0",
+  });
+  return `https://www.tiktok.com/player/v1/${videoId}?${params}`;
 }
 
 type TikTokEmbedProps = {
@@ -43,79 +33,62 @@ type TikTokEmbedProps = {
   label: string;
 };
 
-type EmbedState = "idle" | "loading" | "ready" | "error";
-
 export function TikTokEmbed({ sourceUrl, uploader, label }: TikTokEmbedProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const [state, setState] = useState<EmbedState>("idle");
+  const [near, setNear] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   const videoId = extractVideoId(sourceUrl);
 
+  // Only create the iframe once the card is close to the viewport.
   useEffect(() => {
-    if (!videoId) return;
     const el = containerRef.current;
-    if (!el) return;
-
-    let cancelled = false;
+    if (!el || !videoId) return;
     const observer = new IntersectionObserver(
       (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            observer.disconnect();
-            setState("loading");
-            loadEmbedScript()
-              .then(() => {
-                if (!cancelled) setState("ready");
-              })
-              .catch(() => {
-                if (!cancelled) setState("error");
-              });
-            break;
-          }
+        if (entries.some((e) => e.isIntersecting)) {
+          observer.disconnect();
+          setNear(true);
         }
       },
-      { rootMargin: "250px" },
+      { rootMargin: "400px" },
     );
     observer.observe(el);
-
-    return () => {
-      cancelled = true;
-      observer.disconnect();
-    };
+    return () => observer.disconnect();
   }, [videoId]);
 
-  if (!videoId || state === "error") {
+  if (!videoId) {
     return (
-      <EmbedFallback
-        sourceUrl={sourceUrl}
-        uploader={uploader}
-        label={label}
-        reason={!videoId ? "unavailable" : "blocked"}
-      />
+      <EmbedFallback sourceUrl={sourceUrl} uploader={uploader} label={label} reason="unavailable" />
     );
   }
 
   return (
     <div
       ref={containerRef}
-      className="relative w-full overflow-hidden rounded-xl [&_iframe]:block [&_iframe]:!w-full [&_iframe]:!max-w-full [&_iframe]:!min-w-0 [&_.tiktok-embed]:!max-w-full [&_.tiktok-embed]:!min-w-0"
-      style={{ minHeight: "320px" }}
+      className="relative mx-auto aspect-[9/16] w-full max-w-[340px] overflow-hidden rounded-xl border border-white/10 bg-white/[0.03] md:mx-0"
     >
-      <blockquote
-        className="tiktok-embed"
-        cite={sourceUrl}
-        data-video-id={videoId}
-        style={{
-          maxWidth: "100%",
-          minWidth: "0",
-          margin: 0,
-        }}
-      >
-        <section>
-          <a target="_blank" rel="noopener noreferrer" href={sourceUrl}>
+      {!loaded && (
+        <div
+          aria-hidden
+          className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-center"
+        >
+          <span className="h-10 w-10 animate-pulse rounded-full bg-white/10" />
+          <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-500">
             @{uploader}
-          </a>
-        </section>
-      </blockquote>
+          </span>
+        </div>
+      )}
+      {near && (
+        <iframe
+          src={playerUrl(videoId)}
+          title={`TikTok from @${uploader}: ${label}`}
+          loading="lazy"
+          allow="fullscreen; encrypted-media; picture-in-picture"
+          referrerPolicy="strict-origin-when-cross-origin"
+          onLoad={() => setLoaded(true)}
+          className="absolute inset-0 h-full w-full border-0"
+        />
+      )}
     </div>
   );
 }
@@ -124,18 +97,15 @@ type EmbedFallbackProps = {
   sourceUrl: string;
   uploader: string;
   label: string;
-  reason: "unavailable" | "blocked";
+  reason: "unavailable";
 };
 
 function EmbedFallback({ sourceUrl, uploader, label, reason }: EmbedFallbackProps) {
-  const caption =
-    reason === "unavailable"
-      ? "Video unavailable. Open it on TikTok to watch."
-      : "Embed blocked. Open it on TikTok to watch.";
+  const caption = "Video unavailable. Open it on TikTok to watch.";
   return (
     <div className="flex aspect-[9/16] w-full max-w-[360px] flex-col items-center justify-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-6 text-center">
       <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-500">
-        {reason === "unavailable" ? "video unavailable" : "embed blocked"}
+        video {reason}
       </span>
       <p className="text-[13px] leading-[1.5] text-zinc-300">
         @{uploader}

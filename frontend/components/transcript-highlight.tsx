@@ -100,10 +100,12 @@ export function TranscriptHighlight({ result }: TranscriptHighlightProps) {
     <div className="flex w-full flex-col gap-4">
       <div className="flex items-center justify-between">
         <span className="font-mono text-[11px] uppercase tracking-[0.3em] text-zinc-500">
-          {showRewrite ? "stripped" : "original transcript"}
+          {showRewrite ? "stripped" : result.source_url ? "caption · transcript · overlay" : "your text"}
         </span>
+        {result.rewrite && (
         <button
           type="button"
+          aria-pressed={showRewrite}
           onClick={() => setShowRewrite((s) => !s)}
           className={cn(
             "group flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-medium transition-all",
@@ -120,6 +122,7 @@ export function TranscriptHighlight({ result }: TranscriptHighlightProps) {
           />
           See Through It
         </button>
+        )}
       </div>
 
       <AnimatePresence mode="wait">

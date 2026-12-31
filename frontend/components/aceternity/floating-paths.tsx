@@ -39,7 +39,7 @@ export function FloatingPaths({ position = 1, className }: FloatingPathsProps) {
               pathOffset: [0, 1, 0],
             }}
             transition={{
-              duration: 20 + Math.random() * 10,
+              duration: 20 + ((p.id * 7) % 10),
               repeat: Infinity,
               ease: "linear",
             }}

@@ -6,6 +6,11 @@ export type DimensionKey =
   | "curiosity_gap"
   | "dopamine_design";
 
+// Shared result types. There is no HTTP API any more: the model runs in the
+// browser (see lib/engine.ts). The shapes match what the original FastAPI
+// backend returned, so results cached from the full video pipeline and
+// results computed in the browser render through the same components.
+
 export type AnalysisResult = {
   source_url: string;
   platform: string;
@@ -26,49 +31,13 @@ export type AnalysisResult = {
   };
 };
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
-
-export async function analyze(
-  payload: { url: string } | { text: string }
-): Promise<AnalysisResult> {
-  const r = await fetch(`${API_URL}/analyze`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
-  if (!r.ok) {
-    const body = await r.text();
-    throw new Error(`Analyze failed (${r.status}): ${body.slice(0, 200)}`);
-  }
-  return (await r.json()) as AnalysisResult;
-}
-
 export type ModelName = "naive" | "classical" | "deep";
 
 export type SingleModelPrediction = {
-  scroll_trap_score?: number;
-  dimension_scores?: Record<DimensionKey, number>;
-  dimension_present?: Record<DimensionKey, boolean>;
-  error?: string;
+  scroll_trap_score: number;
+  dimension_scores: Record<DimensionKey, number>;
+  dimension_present: Record<DimensionKey, boolean>;
 };
-
-export type CompareResult = {
-  text: string;
-  predictions: Record<ModelName, SingleModelPrediction>;
-};
-
-export async function compare(text: string): Promise<CompareResult> {
-  const r = await fetch(`${API_URL}/analyze/compare`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ text }),
-  });
-  if (!r.ok) {
-    const body = await r.text();
-    throw new Error(`Compare failed (${r.status}): ${body.slice(0, 200)}`);
-  }
-  return (await r.json()) as CompareResult;
-}
 
 export type TokenAttribution = {
   token: string;
@@ -77,26 +46,13 @@ export type TokenAttribution = {
   count?: number;
 };
 
-export type ExplainResult = {
+export type ExplainResult = SingleModelPrediction & {
   text: string;
-  scroll_trap_score: number;
-  dimension_scores: Record<DimensionKey, number>;
-  dimension_present: Record<DimensionKey, boolean>;
   dimension_tokens: Record<DimensionKey, TokenAttribution[]>;
+  /** Words that got an individual attribution vs. words in the text. */
+  words_scored: number;
+  words_total: number;
 };
-
-export async function explain(text: string, topK = 8): Promise<ExplainResult> {
-  const r = await fetch(`${API_URL}/analyze/explain`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ text, top_k: topK }),
-  });
-  if (!r.ok) {
-    const body = await r.text();
-    throw new Error(`Explain failed (${r.status}): ${body.slice(0, 200)}`);
-  }
-  return (await r.json()) as ExplainResult;
-}
 
 export const DIMENSIONS: {
   key: DimensionKey;

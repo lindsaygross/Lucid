@@ -110,7 +110,7 @@ export default function AboutPage() {
             pulled on them at which moment.
           </p>
           <p>
-            LUCID is a small attempt at that vocabulary. Paste a TikTok URL, and it returns a
+            LUCID is a small attempt at that vocabulary. Give it a post, and it returns a
             0&ndash;100 Scroll Trap Score with a per-dimension breakdown: how much of what
             you&rsquo;re about to watch is outrage bait, how much is a curiosity gap, how much is
             surface-level dopamine design. It will not tell you a creator&rsquo;s intent. It will
@@ -361,7 +361,7 @@ export default function AboutPage() {
         <AboutSection
           id="model"
           eyebrow="§ 05 — why a model, not a lecture"
-          heading="What the pipeline actually does when you paste a URL."
+          heading="What the pipeline actually does with a video."
         >
           <p>
             Most media-literacy work is essays. Essays describe the machinery in the abstract and
@@ -369,7 +369,10 @@ export default function AboutPage() {
             specific post on specific dimensions turns a vague intuition into something you can
             point at.
           </p>
-          <p>Here&rsquo;s what happens when you paste a TikTok URL, described without equations:</p>
+          <p>
+            Here&rsquo;s what happened to each TikTok in the live demo, described without
+            equations:
+          </p>
           <ol className="flex list-decimal flex-col gap-3 pl-5 marker:font-mono marker:text-[12px] marker:text-zinc-500">
             <li>
               The video is downloaded and its caption pulled from metadata.
@@ -393,6 +396,16 @@ export default function AboutPage() {
               you see.
             </li>
           </ol>
+          <p>
+            Steps one to three need a server: something has to download the video, and the
+            transcription and vision models sit behind paid APIs. The three demo TikToks were
+            run through all five steps ahead of time. When you paste your own text, you&rsquo;re
+            supplying the fused blob yourself and jumping straight to step five. The same
+            fine-tuned classifier, compressed to about a quarter of its size, downloads once
+            and runs in your browser, so the text you paste never leaves your device. The
+            compressed copy lands within two points of the original&rsquo;s score on every
+            test post.
+          </p>
           <p>
             The model was trained on 3,491 items sampled from two established clickbait
             corpora and a small TikTok scrape, all relabeled against the six-dimension rubric.

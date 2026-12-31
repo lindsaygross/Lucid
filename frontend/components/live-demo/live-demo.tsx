@@ -35,7 +35,9 @@ const CARDS: CardCopy[] = [
   },
 ];
 
-export function LiveDemo() {
+export const DEMO_RESULTS: AnalysisResult[] = [HIGH, MED, LOW];
+
+export function LiveDemo({ onOpen }: { onOpen?: (result: AnalysisResult) => void }) {
   const reduce = useReducedMotion();
   const headerMotion = reduce
     ? {}
@@ -59,7 +61,7 @@ export function LiveDemo() {
           live demo
         </span>
         <p className="max-w-[46ch] font-heading text-[20px] font-semibold leading-[1.3] text-white sm:text-[24px]">
-          Three real TikToks. Three real scores. Watch the model show its work.
+          Three real TikToks, run through the full pipeline. Watch the model show its work.
         </p>
       </motion.header>
 
@@ -71,6 +73,7 @@ export function LiveDemo() {
             heading={card.heading}
             body={card.body}
             result={card.result}
+            onOpen={onOpen}
           />
         ))}
       </div>

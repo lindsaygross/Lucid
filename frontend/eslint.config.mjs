@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Vendored onnxruntime-web runtime, copied in by scripts/copy-ort.mjs.
+    "public/lucid/ort/**",
   ]),
 ]);
 

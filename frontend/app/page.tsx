@@ -1,9 +1,10 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { analyze, type AnalysisResult } from "@/lib/api";
+import type { AnalysisResult } from "@/lib/api";
+import { analyzeText } from "@/lib/engine";
 import { AnalyzerInput } from "@/components/analyzer-input";
-import { LiveDemo } from "@/components/live-demo/live-demo";
+import { DEMO_RESULTS, LiveDemo } from "@/components/live-demo/live-demo";
 import { WaitState } from "@/components/wait-state";
 import { ResultsView } from "@/components/results-view";
 import { SiteNav } from "@/components/site-nav";
@@ -15,55 +16,44 @@ import { AnalyzerFrame } from "@/components/cinematic/analyzer-frame";
 import { BackToTop } from "@/components/back-to-top";
 
 type Status = "idle" | "loading" | "done" | "error";
+type Problem = { headline: string; body: string; detail?: string };
 
 const CINEMATIC_ENABLED = process.env.NEXT_PUBLIC_CINEMATIC_INTRO !== "false";
 
-// Demo-day "try this one" example. @itsdanikasworld post whose caption
-// literally instructs "don't scroll" — on-message high-trap content.
-const EXAMPLE_URL =
-  "https://www.tiktok.com/@itsdanikasworld/video/7604982015439490317?q=dont%20scroll&t=1776447074916";
+/** A bare link with no other words, e.g. a pasted TikTok URL. */
+function asLoneUrl(text: string): string | null {
+  return /^https?:\/\/\S+$/i.test(text) ? text : null;
+}
 
-function friendlyErrorMessage(raw: string | null): { headline: string; body: string } {
-  const msg = (raw ?? "").toLowerCase();
-  if (!msg) {
+function videoId(url: string): string | null {
+  return url.match(/\/video\/(\d+)/)?.[1] ?? null;
+}
+
+const LINK_PROBLEM: Problem = {
+  headline: "LUCID can\u2019t open links from here.",
+  body: "This site runs entirely in your browser, and a browser isn\u2019t allowed to download a TikTok. Paste the post\u2019s words instead (the caption, or what\u2019s said in it), or open one of the three analyzed TikToks above.",
+};
+
+function describeFailure(raw: string): Problem {
+  const msg = raw.toLowerCase();
+  if (msg.includes("download") || msg.includes("fetch") || msg.includes("network")) {
     return {
-      headline: "Something went wrong.",
-      body: "Try again, or swap in a different URL.",
+      headline: "The model didn\u2019t finish downloading.",
+      body: "Check your connection and try again. It only has to download once.",
+      detail: raw,
     };
   }
-  if (msg.includes("private") || msg.includes("unavailable") || msg.includes("not found") || msg.includes("404")) {
+  if (msg.includes("memory") || msg.includes("worker") || msg.includes("wasm")) {
     return {
-      headline: "Couldn't reach that TikTok.",
-      body: "It may be private, removed, or region-locked. Try a different URL, or paste the caption text directly.",
-    };
-  }
-  if (msg.includes("timeout") || msg.includes("timed out")) {
-    return {
-      headline: "That took too long to download.",
-      body: "TikTok's servers can be slow. Try again in a moment, or pick a different URL.",
-    };
-  }
-  if (msg.includes("invalid") || msg.includes("parse") || msg.includes("url")) {
-    return {
-      headline: "That URL didn't look quite right.",
-      body: "Paste a TikTok video URL, e.g. tiktok.com/@username/video/7xxxxxxxxxxxxxxxxxx.",
-    };
-  }
-  if (msg.includes("rate") || msg.includes("429") || msg.includes("overload") || msg.includes("529")) {
-    return {
-      headline: "Our labeling service is rate-limited right now.",
-      body: "Claude Vision is briefly throttled. Give it 30 seconds and try again.",
-    };
-  }
-  if (msg.includes("network") || msg.includes("fetch") || msg.includes("failed to fetch")) {
-    return {
-      headline: "Network hiccup.",
-      body: "Check your connection, or the backend may be restarting. Try again in a moment.",
+      headline: "This browser couldn\u2019t start the model.",
+      body: "It needs a recent browser with WebAssembly and about 300 MB of free memory. Closing other tabs, or trying on a laptop, usually fixes it.",
+      detail: raw,
     };
   }
   return {
-    headline: "Something went wrong while analyzing that post.",
-    body: "Try again, or swap in a different URL.",
+    headline: "Something went wrong while scoring that text.",
+    body: "Try again. If it keeps happening, reload the page.",
+    detail: raw,
   };
 }
 
@@ -71,29 +61,60 @@ export default function Home() {
   const cinematic = CINEMATIC_ENABLED;
   const [status, setStatus] = useState<Status>("idle");
   const [result, setResult] = useState<AnalysisResult | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [problem, setProblem] = useState<Problem | null>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
+  const runRef = useRef(0);
 
-  async function handleAnalyze(payload: { url: string } | { text: string }) {
-    setStatus("loading");
-    setError(null);
-    setResult(null);
+  function scrollToAnalyzer() {
     setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: "smooth" }), 120);
+  }
+
+  function showResult(data: AnalysisResult) {
+    runRef.current += 1;
+    setProblem(null);
+    setResult(data);
+    setStatus("done");
+    scrollToAnalyzer();
+  }
+
+  async function handleAnalyze(text: string) {
+    const run = ++runRef.current;
+    const url = asLoneUrl(text);
+    if (url) {
+      const id = videoId(url);
+      const cached = id ? DEMO_RESULTS.find((r) => videoId(r.source_url) === id) : undefined;
+      if (cached) {
+        showResult(cached);
+      } else {
+        setResult(null);
+        setProblem(LINK_PROBLEM);
+        setStatus("error");
+        scrollToAnalyzer();
+      }
+      return;
+    }
+
+    setStatus("loading");
+    setProblem(null);
+    setResult(null);
+    scrollToAnalyzer();
     try {
-      const data = await analyze(payload);
+      const data = await analyzeText(text);
+      if (run !== runRef.current) return;
       setResult(data);
       setStatus("done");
     } catch (e) {
-      const msg = e instanceof Error ? e.message : String(e);
-      setError(msg);
+      if (run !== runRef.current) return;
+      setProblem(describeFailure(e instanceof Error ? e.message : String(e)));
       setStatus("error");
     }
   }
 
   function handleReset() {
+    runRef.current += 1;
     setStatus("idle");
     setResult(null);
-    setError(null);
+    setProblem(null);
   }
 
   return (
@@ -117,7 +138,7 @@ export default function Home() {
       <AnalyzerFrame cinematic={cinematic} sectionRef={resultsRef}>
         {status === "idle" && (
           <div className="flex w-full flex-col items-center gap-12">
-            {cinematic && <LiveDemo />}
+            {cinematic && <LiveDemo onOpen={showResult} />}
             {cinematic && (
               <header className="mt-10 flex w-full flex-col items-center gap-3 border-t border-white/5 pt-16 text-center sm:mt-14 sm:pt-20">
                 <span className="font-mono text-[10px] uppercase tracking-[0.32em] text-zinc-500 sm:text-[11px]">
@@ -129,13 +150,6 @@ export default function Home() {
               </header>
             )}
             <AnalyzerInput onSubmit={handleAnalyze} />
-            <button
-              type="button"
-              onClick={() => handleAnalyze({ url: EXAMPLE_URL })}
-              className="rounded-sm font-mono text-[11px] uppercase tracking-[0.28em] text-zinc-400 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white/60"
-            >
-              no tiktok handy? try this one →
-            </button>
             <Link
               href="/about"
               className="rounded-sm font-mono text-[11px] uppercase tracking-[0.28em] text-zinc-500 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white/60"
@@ -147,30 +161,30 @@ export default function Home() {
 
         {status === "loading" && <WaitState />}
 
-        {status === "error" && (() => {
-          const friendly = friendlyErrorMessage(error);
-          return (
-            <div className="w-full max-w-2xl rounded-2xl border border-red-500/40 bg-red-500/5 p-6 text-sm text-red-200">
-              <p className="font-medium">{friendly.headline}</p>
-              <p className="mt-1 text-red-200/90">{friendly.body}</p>
-              {error && (
-                <details className="mt-3 text-red-300/70">
-                  <summary className="cursor-pointer font-mono text-[10px] uppercase tracking-[0.22em]">
-                    technical detail
-                  </summary>
-                  <p className="mt-2 font-mono text-[11px]">{error}</p>
-                </details>
-              )}
-              <button
-                type="button"
-                onClick={handleReset}
-                className="mt-4 rounded-full border border-red-400/40 px-4 py-1.5 text-xs text-red-100 hover:bg-red-500/10"
-              >
-                try again
-              </button>
-            </div>
-          );
-        })()}
+        {status === "error" && problem && (
+          <div
+            role="alert"
+            className="w-full max-w-2xl rounded-2xl border border-red-500/40 bg-red-500/5 p-6 text-sm text-red-200"
+          >
+            <p className="font-medium">{problem.headline}</p>
+            <p className="mt-1 text-red-200/90">{problem.body}</p>
+            {problem.detail && (
+              <details className="mt-3 text-red-300/70">
+                <summary className="cursor-pointer font-mono text-[10px] uppercase tracking-[0.22em]">
+                  technical detail
+                </summary>
+                <p className="mt-2 font-mono text-[11px]">{problem.detail}</p>
+              </details>
+            )}
+            <button
+              type="button"
+              onClick={handleReset}
+              className="mt-4 min-h-[36px] rounded-full border border-red-400/40 px-4 py-1.5 text-xs text-red-100 hover:bg-red-500/10"
+            >
+              back to the analyzer
+            </button>
+          </div>
+        )}
 
         {status === "done" && result && (
           <ResultsView result={result} onReset={handleReset} />

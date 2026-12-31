@@ -14,7 +14,6 @@ export function ScoreCounter({ value }: { value: number }) {
   const [display, setDisplay] = useState(0);
 
   useEffect(() => {
-    setDisplay(0);
     const start = performance.now();
     const duration = 1200;
     let raf = 0;
@@ -47,7 +46,7 @@ export function ScoreCounter({ value }: { value: number }) {
         >
           {display}
         </span>
-        <span className="pointer-events-none absolute left-full top-4 ml-2 font-mono text-xs text-zinc-500 sm:top-6 sm:ml-3 sm:text-sm">
+        <span className="pointer-events-none absolute left-full top-4 ml-2 whitespace-nowrap font-mono text-xs text-zinc-500 sm:top-6 sm:ml-3 sm:text-sm">
           / 100
         </span>
       </motion.div>
