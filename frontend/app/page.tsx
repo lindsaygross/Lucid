@@ -16,7 +16,7 @@ import { AnalyzerFrame } from "@/components/cinematic/analyzer-frame";
 import { BackToTop } from "@/components/back-to-top";
 
 type Status = "idle" | "loading" | "done" | "error";
-type Problem = { headline: string; body: string; detail?: string };
+type Problem = { headline: string; body: string; retry: boolean };
 
 const CINEMATIC_ENABLED = process.env.NEXT_PUBLIC_CINEMATIC_INTRO !== "false";
 
@@ -29,31 +29,27 @@ function videoId(url: string): string | null {
   return url.match(/\/video\/(\d+)/)?.[1] ?? null;
 }
 
+// These are guidance, not alarms: every one leaves the visitor with something
+// that works (paste the words, or open a TikTok that is already analyzed).
 const LINK_PROBLEM: Problem = {
-  headline: "LUCID can\u2019t open links from here.",
-  body: "This site runs entirely in your browser, and a browser isn\u2019t allowed to download a TikTok. Paste the post\u2019s words instead (the caption, or what\u2019s said in it), or open one of the three analyzed TikToks above.",
+  headline: "That\u2019s a link. LUCID reads the words.",
+  body: "Paste what the post says (its caption, or what\u2019s said in it) and it\u2019s scored right here. Or open one of the TikToks below, already analyzed in full.",
+  retry: false,
 };
 
 function describeFailure(raw: string): Problem {
   const msg = raw.toLowerCase();
-  if (msg.includes("download") || msg.includes("fetch") || msg.includes("network")) {
-    return {
-      headline: "The model didn\u2019t finish downloading.",
-      body: "Check your connection and try again. It only has to download once.",
-      detail: raw,
-    };
-  }
   if (msg.includes("memory") || msg.includes("worker") || msg.includes("wasm")) {
     return {
-      headline: "This browser couldn\u2019t start the model.",
-      body: "It needs a recent browser with WebAssembly and about 300 MB of free memory. Closing other tabs, or trying on a laptop, usually fixes it.",
-      detail: raw,
+      headline: "The model needs a little more room on this device.",
+      body: "Closing a few tabs usually does it. Meanwhile, the TikToks below are already analyzed and open instantly.",
+      retry: true,
     };
   }
   return {
-    headline: "Something went wrong while scoring that text.",
-    body: "Try again. If it keeps happening, reload the page.",
-    detail: raw,
+    headline: "The model is still on its way.",
+    body: "It downloads once, then stays on your device. Give it another go, or open one of the TikToks below while it loads.",
+    retry: true,
   };
 }
 
@@ -64,6 +60,7 @@ export default function Home() {
   const [problem, setProblem] = useState<Problem | null>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
   const runRef = useRef(0);
+  const lastTextRef = useRef("");
 
   function scrollToAnalyzer() {
     setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: "smooth" }), 120);
@@ -98,8 +95,10 @@ export default function Home() {
     setProblem(null);
     setResult(null);
     scrollToAnalyzer();
+    lastTextRef.current = text;
     try {
-      const data = await analyzeText(text);
+      // One quiet second attempt covers a dropped connection mid-download.
+      const data = await analyzeText(text).catch(() => analyzeText(text));
       if (run !== runRef.current) return;
       setResult(data);
       setStatus("done");
@@ -162,27 +161,24 @@ export default function Home() {
         {status === "loading" && <WaitState />}
 
         {status === "error" && problem && (
-          <div
-            role="alert"
-            className="w-full max-w-2xl rounded-2xl border border-red-500/40 bg-red-500/5 p-6 text-sm text-red-200"
-          >
-            <p className="font-medium">{problem.headline}</p>
-            <p className="mt-1 text-red-200/90">{problem.body}</p>
-            {problem.detail && (
-              <details className="mt-3 text-red-300/70">
-                <summary className="cursor-pointer font-mono text-[10px] uppercase tracking-[0.22em]">
-                  technical detail
-                </summary>
-                <p className="mt-2 font-mono text-[11px]">{problem.detail}</p>
-              </details>
-            )}
-            <button
-              type="button"
-              onClick={handleReset}
-              className="mt-4 min-h-[36px] rounded-full border border-red-400/40 px-4 py-1.5 text-xs text-red-100 hover:bg-red-500/10"
+          <div className="flex w-full flex-col items-center gap-8">
+            <div
+              role="status"
+              className="w-full max-w-2xl rounded-2xl border border-white/10 bg-white/[0.03] p-6"
             >
-              back to the analyzer
-            </button>
+              <p className="font-heading text-[18px] font-semibold text-white">{problem.headline}</p>
+              <p className="mt-2 text-sm leading-relaxed text-zinc-400">{problem.body}</p>
+              {problem.retry && (
+                <button
+                  type="button"
+                  onClick={() => handleAnalyze(lastTextRef.current)}
+                  className="mt-4 min-h-[40px] rounded-full bg-white px-5 py-2 text-sm font-medium text-black hover:bg-white/90"
+                >
+                  Try again
+                </button>
+              )}
+            </div>
+            <AnalyzerInput onSubmit={handleAnalyze} />
           </div>
         )}
 
