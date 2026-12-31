@@ -23,6 +23,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      enabled: ${{ steps.pages.outcome == 'success' }}
     defaults:
       run:
         working-directory: frontend
@@ -33,22 +35,34 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: frontend/package-lock.json
+      # Succeeds only once Pages is enabled for this repo (Settings > Pages >
+      # Source: GitHub Actions). Until then the run is a no-op, not a failure.
       - id: pages
         uses: actions/configure-pages@v5
-      - run: npm ci
-      - run: npm run lint
-      - run: npm run test:parity
-      - run: npm run build
+        continue-on-error: true
+      - if: steps.pages.outcome != 'success'
+        run: echo "::notice::GitHub Pages is not enabled for this repository yet, so nothing was deployed. Enable it under Settings > Pages (Source - GitHub Actions), then re-run this workflow."
+      - if: steps.pages.outcome == 'success'
+        run: npm ci
+      - if: steps.pages.outcome == 'success'
+        run: npm run lint
+      - if: steps.pages.outcome == 'success'
+        run: npm run test:parity
+      - if: steps.pages.outcome == 'success'
+        run: npm run build
         env:
           NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
           NEXT_PUBLIC_SITE_URL: ${{ steps.pages.outputs.origin }}
-      - run: touch out/.nojekyll
-      - uses: actions/upload-pages-artifact@v3
+      - if: steps.pages.outcome == 'success'
+        run: touch out/.nojekyll
+      - if: steps.pages.outcome == 'success'
+        uses: actions/upload-pages-artifact@v3
         with:
           path: frontend/out
 
   deploy:
     needs: build
+    if: needs.build.outputs.enabled == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
